@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator PDF Renungan Harian</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .form-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        input[type="text"],
+        input[type="date"],
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .btn-generate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 30px auto 0;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-generate:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+        
+        /* Preview Section Styles */
+        #pdf-preview {
+            background: white;
+            padding: 40px;
+            max-width: 210mm;
+            margin: 0 auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: none;
+        }
+        
+        .pdf-content {
+            font-family: 'Georgia', serif;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .pdf-header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 20px;
+        }
+        
+        .pdf-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .pdf-date {
+            font-size: 14px;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .pdf-section {
+            margin-bottom: 25px;
+        }
+        
+        .pdf-section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .pdf-verse {
+            font-style: italic;
+            color: #2c3e50;
+            margin: 15px 0;
+            padding: 15px 20px;
+            border-left: 4px solid #667eea;
+            background: #f8f9fa;
+        }
+        
+        .pdf-body {
+            text-align: justify;
+            margin-bottom: 15px;
+        }
+        
+        .pdf-questions {
+            margin-left: 20px;
+        }
+        
+        .pdf-questions li {
+            margin-bottom: 8px;
+            color: #444;
+        }
+        
+        .pdf-commitment {
+            font-style: italic;
+            color: #2c3e50;
+            padding: 15px;
+            background: #f0f4ff;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        
+        .pdf-prayer {
+            font-style: italic;
+            color: #2c3e50;
+            line-height: 1.8;
+        }
+        
+        .preview-label {
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📖 Generator PDF Renungan Harian</h1>
+        
+        <div class="form-section">
+            <form id="devotionForm">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="title">Judul Renungan</label>
+                        <input type="text" id="title" value="KEKUATAN YANG DIPERBAHARUI" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="date">Tanggal</label>
+                        <input type="date" id="date" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="bibleReading">Bacaan Firman (Alkitab)</label>
+                    <input type="text" id="bibleReading" value="Yesaya 40:28–31" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="meditationVerse">Ayat Perenungan</label>
+                    <textarea id="meditationVerse" rows="3" required>"Tetapi orang-orang yang menanti-nantikan TUHAN mendapat kekuatan baru; mereka seumpama rajawali yang naik terbang dengan kekuatan sayapnya." (Yesaya 40:31)</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="devotionTitle">Judul Bagian Renungan</label>
+                    <input type="text" id="devotionTitle" value="Renungan" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="devotionContent">Isi Renungan (pisahkan paragraf dengan enter 2x)</label>
+                    <textarea id="devotionContent" rows="8" required>Dalam kehidupan sehari-hari, kita sering merasa lelah—baik secara fisik, pikiran, maupun hati. Tanggung jawab pekerjaan, keluarga, dan pelayanan dapat menguras tenaga. Firman Tuhan hari ini mengingatkan bahwa sumber kekuatan sejati bukan berasal dari diri kita sendiri, melainkan dari Tuhan.
+
+Menanti-nantikan Tuhan berarti berharap penuh kepada-Nya, bersandar pada janji-Nya, dan tidak mengandalkan kekuatan sendiri. Seperti rajawali yang terbang tinggi dengan memanfaatkan arus angin, demikian pula hidup kita akan terangkat ketika kita berserah kepada Tuhan.
+
+Tuhan tidak pernah terlambat memberikan pertolongan. Ia memperbaharui semangat, memberi hikmat dalam keputusan, dan memulihkan jiwa yang lelah.</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="reflectionQuestions">Pertanyaan Refleksi (satu per baris)</label>
+                    <textarea id="reflectionQuestions" rows="4" required>Dalam hal apa saya merasa paling lelah akhir-akhir ini?
+Sudahkah saya benar-benar bersandar kepada Tuhan atau masih mengandalkan kekuatan sendiri?
+Area hidup apa yang perlu saya serahkan sepenuhnya kepada Tuhan hari ini?</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="commitment">Komitmen</label>
+                    <textarea id="commitment" rows="3" required>Saya memilih untuk menyerahkan segala kekhawatiran dan kelelahan saya kepada Tuhan, serta meluangkan waktu khusus untuk berdoa sebelum memulai aktivitas.</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="prayer">Doa</label>
+                    <textarea id="prayer" rows="4" required>Bapa di Surga, terima kasih karena Engkau adalah sumber kekuatanku. Saat aku merasa lemah dan letih, tolonglah aku untuk tetap berharap kepada-Mu. Perbaharui semangatku hari ini agar aku dapat menjalani setiap tanggung jawab dengan sukacita dan iman. Dalam nama Yesus aku berdoa.</textarea>
+                </div>
+                
+                <button type="submit" class="btn-generate">🚀 Generate PDF</button>
+            </form>
+        </div>
+        
+        <div class="preview-label" id="previewLabel">Preview PDF (akan di-download otomatis):</div>
+        <div id="pdf-preview">
+            <div class="pdf-content" id="pdfContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Set default date to today
+        document.getElementById('date').valueAsDate = new Date();
+        
+        document.getElementById('devotionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            generatePDF();
+        });
+        
+        function generatePDF() {
+            const formData = {
+                title: document.getElementById('title').value,
+                date: formatDate(document.getElementById('date').value),
+                bibleReading: document.getElementById('bibleReading').value,
+                meditationVerse: document.getElementById('meditationVerse').value,
+                devotionTitle: document.getElementById('devotionTitle').value,
+                devotionContent: document.getElementById('devotionContent').value,
+                reflectionQuestions: document.getElementById('reflectionQuestions').value.split('\n').filter(q => q.trim()),
+                commitment: document.getElementById('commitment').value,
+                prayer: document.getElementById('prayer').value
+            };
+            
+            const pdfHTML = `
+                <div class="pdf-header">
+                    <div class="pdf-title">${formData.title}</div>
+                    <div class="pdf-date">${formData.date}</div>
+                </div>
+                
+                <div class="pdf-section">
+                    <div class="pdf-section-title">Persiapan</div>
+                    <div class="pdf-body">
+                        <strong>Bacaan Firman:</strong> ${formData.bibleReading}<br><br>
+                        Ambil waktu 5 menit untuk menenangkan hati. Tarik napas perlahan dan berdoa singkat: "Tuhan, bukakan hatiku untuk memahami Firman-Mu hari ini."
+                    </div>
+                </div>
+                
+                <div class="pdf-section">
+                    <div class="pdf-section-title">Ayat Perenungan</div>
+                    <div class="pdf-verse">${formData.meditationVerse}</div>
+                </div>
+                
+                <div class="pdf-section">
+                    <div class="pdf-section-title">${formData.devotionTitle}</div>
+                    ${formData.devotionContent.split('\n\n').map(p => `<div class="pdf-body">${p}</div>`).join('')}
+                </div>
+                
+                <div class="pdf-section">
+                    <div class="pdf-section-title">Refleksi</div>
+                    <ol class="pdf-questions">
+                        ${formData.reflectionQuestions.map(q => `<li>${q}</li>`).join('')}
+                    </ol>
+                </div>
+                
+                <div class="pdf-section">
+                    <div class="pdf-section-title">Komitmen</div>
+                    <div class="pdf-commitment">${formData.commitment}</div>
+                </div>
+                
+                <div class="pdf-section">
+                    <div class="pdf-section-title">Doa</div>
+                    <div class="pdf-prayer">${formData.prayer}</div>
+                </div>
+            `;
+            
+            document.getElementById('pdfContent').innerHTML = pdfHTML;
+            document.getElementById('pdf-preview').style.display = 'block';
+            document.getElementById('previewLabel').style.display = 'block';
+            
+            const element = document.getElementById('pdf-preview');
+            const opt = {
+                margin: [15, 15, 15, 15],
+                filename: `${formData.title.replace(/\s+/g, '_')}_${document.getElementById('date').value}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { 
+                    scale: 2,
+                    useCORS: true,
+                    letterRendering: true
+                },
+                jsPDF: { 
+                    unit: 'mm', 
+                    format: 'a4', 
+                    orientation: 'portrait'
+                },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+            };
+            
+            html2pdf().set(opt).from(element).save().then(() => {
+                setTimeout(() => {
+                    document.getElementById('pdf-preview').style.display = 'none';
+                    document.getElementById('previewLabel').style.display = 'none';
+                }, 1000);
+            });
+        }
+        
+        function formatDate(dateString) {
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            
+            const date = new Date(dateString);
+            const dayName = days[date.getDay()];
+            const day = date.getDate();
+            const month = months[date.getMonth()];
+            const year = date.getFullYear();
+            
+            return `${dayName}, ${day < 10 ? '0' + day : day} ${month} ${year}`;
+        }
+    </script>
+</body>
+</html>
